@@ -128,7 +128,8 @@
         const files = embedded
           ? ['multiplication-core.js', 'multiplication.js']
           : ['progress.js', 'cloud-progress.js', 'legacy-cloud.js', 'multiplication-core.js', 'multiplication.js'];
-        for (const file of files) await loadScript(file);
+        const version = script?.dataset.version ? `?v=${encodeURIComponent(script.dataset.version)}` : '';
+        for (const file of files) await loadScript(file + version);
       }
       await Promise.resolve(global.MathRushCloud?.ready);
     } catch (_) {

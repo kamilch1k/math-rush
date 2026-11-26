@@ -255,7 +255,7 @@ test('embedded guide language follows explicit parent selection without reading 
 test('child HTML bootstraps embedding synchronously before app startup and retains standalone headings', () => {
   const guide = fs.readFileSync('outputs/learn.html', 'utf8');
   const trainer = fs.readFileSync('outputs/multiplication.html', 'utf8');
-  const bridgeTag = /<script src="workspace-embed\.js"[^>]*><\/script>/;
+  const bridgeTag = /<script src="workspace-embed\.js(?:\?v=[\w.-]+)?"[^>]*><\/script>/;
   for (const source of [guide, trainer]) {
     const tag = source.match(bridgeTag)?.[0];
     assert.ok(tag);
