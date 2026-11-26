@@ -78,11 +78,7 @@
     box.innerHTML = chip(tr('Все', 'All'), state.tables === 'all', ' wide') +
       Array.from({ length: core.MAX }, (_, i) => i + 1).map(n => chip(`× ${n}${learned(n, known) ? ' ✓' : ''}`, state.tables !== 'all' && state.tables.includes(n))).join('');
     [...box.children].forEach((button, i) => button.addEventListener('click', () => {
-      if (i === 0) state.tables = 'all';
-      else {
-        const current = state.tables === 'all' ? [] : state.tables;
-        state.tables = core.tables(current.includes(i) ? current.filter(n => n !== i) : [...current, i]);
-      }
+      state.tables = i === 0 ? 'all' : [i]; // one table at a time
       remember('practice', state.tables);
       renderPracticeChips(); writeHash(); startRound();
     }));
