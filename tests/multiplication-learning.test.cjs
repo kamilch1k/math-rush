@@ -68,3 +68,24 @@ test('guided facts earn no XP, independent recall records once per call, and acc
   p.setAccount('alice');
   assert.equal(p.load().totalXp, 10);
 });
+
+test('single tables and table sets give only those facts; memorise sheets hide the right amount', () => {
+  assert.equal(core.tables('all'), 'all');
+  assert.deepEqual(core.tables('4,2,2'), [2, 4]);
+  assert.deepEqual(core.tables([3]), [3]);
+  assert.throws(() => core.tables('2,13'), RangeError);
+  const only2 = core.facts('2');
+  assert.equal(only2.length, 12);
+  assert.ok(only2.every(f => f.a === 2), 'only-2 practice always asks the 2 table');
+  const set = core.facts([2, 3, 4]);
+  assert.ok(set.every(f => [2, 3, 4].includes(f.a)));
+  assert.equal(new Set(set.map(f => f.key)).size, set.length, 'shared facts such as 2×3 and 3×2 appear once');
+  assert.equal(set.length, 33);
+  for (let a = 1; a <= 12; a++) { assert.ok(core.tableTip(a, 'ru')); assert.ok(core.tableTip(a, 'en')); }
+  assert.equal(core.hidden(12, 'look').size, 0);
+  assert.equal(core.hidden(12, 'gaps').size, 6);
+  assert.equal(core.hidden(144, 'gaps').size, 72);
+  assert.equal(core.hidden(12, 'memory').size, 12);
+  const shuffled = core.shuffle([1, 2, 3, 4, 5]);
+  assert.deepEqual([...shuffled].sort(), [1, 2, 3, 4, 5]);
+});

@@ -62,3 +62,42 @@ html.mathrush-embedded .facts-tabs { margin-top:0; }
 .facts-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:24px 5px; color:var(--muted); font-size:13px; }
 .facts-footer a { color:var(--accent-dark); }
 @media(max-width:700px) { .facts-factors,.facts-settings{width:100%}.facts-settings label{flex:1;min-width:130px}.facts-array{gap:5px;padding:12px}.facts-question{padding:20px 12px}.facts-tabs button{font-size:13px;padding:10px}.site-nav .facts-language{position:absolute;right:12px;top:8px}.hero h1{font-size:36px}.facts-answer-form .button{min-height:50px} }
+/* Table chips, memorise sheets */
+.facts-chip-label { margin:20px 0 8px; color:var(--muted); font-size:13px; font-weight:800; }
+.facts-chips,.facts-steps { display:flex; flex-wrap:wrap; gap:6px; }
+.facts-chip { min-width:52px; min-height:42px; padding:8px 11px; border:1px solid var(--line); border-radius:11px; background:#fff; color:var(--ink); font-weight:800; font-size:15px; }
+.facts-chip.wide { padding:8px 14px; }
+.facts-chip:hover { border-color:#c6bfff; }
+.facts-chip[aria-pressed="true"],.facts-chip[aria-selected="true"] { color:#fff; background:var(--accent); border-color:var(--accent); }
+.facts-steps { margin:18px 0 4px; padding:6px; border-radius:14px; background:#f5f3ff; width:fit-content; max-width:100%; }
+.facts-chip.step { border:0; background:transparent; color:var(--muted); font-size:14px; }
+.facts-chip.step[aria-pressed="true"] { background:#fff; color:var(--accent-dark); box-shadow:0 1px 4px rgba(16,24,40,.12); }
+.facts-check { display:inline-flex; gap:8px; align-items:center; margin:12px 0 0; color:var(--muted); font-size:14px; font-weight:700; cursor:pointer; }
+.facts-check input { width:18px; height:18px; accent-color:var(--accent); }
+.memo-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin:20px 0; }
+.memo-row { display:flex; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background:#fff; font-size:24px; font-weight:800; }
+.memo-row .memo-q { color:var(--muted); font-weight:700; white-space:nowrap; }
+.memo-row b { color:var(--accent-dark); }
+.memo-row small { margin-left:auto; color:#9b93ff; font-size:13px; font-weight:800; }
+.memo-row input { width:76px; min-height:42px; border:2px solid #d0ccff; border-radius:10px; padding:4px 8px; font:inherit; font-size:22px; text-align:center; color:var(--ink); }
+.memo-row input:focus { border-color:var(--accent); outline:none; }
+.memo-row.ok { border-color:#a6f4c5; background:#ecfdf3; }
+.memo-row.bad { border-color:#fedf89; background:#fffaeb; }
+.memo-ok { color:#067647!important; }
+.memo-bad { color:#b54708!important; }
+.memo-bad s { color:#98a2b3; font-size:.7em; font-weight:600; }
+.memo-grid { display:grid; grid-template-columns:32px repeat(12,minmax(38px,1fr)); gap:4px; min-width:560px; margin:20px 0; }
+.memo-grid>span { display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; font-weight:800; }
+.memo-cell { display:flex; align-items:center; justify-content:center; min-height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:15px; }
+.memo-cell.square { background:#f5f3ff; }
+.memo-cell b { font-weight:750; color:var(--ink); }
+.memo-cell b s { display:block; font-size:10px; text-align:center; }
+.memo-cell input { width:100%; height:100%; min-height:38px; border:0; border-radius:8px; background:#f0eeff; font:inherit; font-weight:800; text-align:center; color:var(--accent-dark); }
+.memo-cell input:focus { outline:2px solid var(--accent); }
+.memo-cell:has(.memo-ok) { background:#ecfdf3; border-color:#a6f4c5; }
+.memo-cell:has(.memo-bad) { background:#fffaeb; border-color:#fedf89; }
+.facts-memo-result { min-height:24px; margin:4px 0 14px; color:var(--muted); font-weight:750; }
+.facts-memo-result.correct { color:#067647; }
+.facts-memo-result.revisit { color:#b54708; }
+@media(max-width:700px) { .memo-list{grid-template-columns:1fr 1fr}.memo-row{font-size:19px;padding:8px 10px;gap:6px}.memo-row input{width:58px;font-size:19px}.memo-row small{display:none}.facts-chip{min-width:46px;padding:8px} }
+@media(max-width:420px) { .memo-list{grid-template-columns:1fr} }
