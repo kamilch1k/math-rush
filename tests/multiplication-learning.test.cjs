@@ -14,7 +14,7 @@ test('all fact families grade products, missing factors and exact division corre
     assert.ok(core.strategy(a, b, 'ru'));
     assert.ok(core.strategy(a, b, 'en'));
   }
-  assert.equal(core.facts('7').length, 12);
+  assert.equal(core.facts('7').length, 9);
   assert.equal(new Set(core.facts().map(f => f.key)).size, core.facts().length);
   assert.throws(() => core.facts('13'), RangeError);
   assert.throws(() => core.key(1, 0), RangeError);
@@ -73,14 +73,14 @@ test('single tables and table sets give only those facts; memorise sheets hide t
   assert.equal(core.tables('all'), 'all');
   assert.deepEqual(core.tables('4,2,2'), [2, 4]);
   assert.deepEqual(core.tables([3]), [3]);
-  assert.throws(() => core.tables('2,13'), RangeError);
+  assert.throws(() => core.tables('2,10'), RangeError);
   const only2 = core.facts('2');
-  assert.equal(only2.length, 12);
+  assert.equal(only2.length, 9);
   assert.ok(only2.every(f => f.a === 2), 'only-2 practice always asks the 2 table');
   const set = core.facts([2, 3, 4]);
   assert.ok(set.every(f => [2, 3, 4].includes(f.a)));
   assert.equal(new Set(set.map(f => f.key)).size, set.length, 'shared facts such as 2×3 and 3×2 appear once');
-  assert.equal(set.length, 33);
+  assert.equal(set.length, 24);
   for (let a = 1; a <= 12; a++) { assert.ok(core.tableTip(a, 'ru')); assert.ok(core.tableTip(a, 'en')); }
   assert.equal(core.hidden(12, 'look').size, 0);
   assert.equal(core.hidden(12, 'gaps').size, 6);

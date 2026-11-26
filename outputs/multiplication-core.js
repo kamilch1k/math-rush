@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const DAY = 86400000;
+  const DAY = 86400000, MAX = 9;
   const valid = n => Number.isInteger(n) && n >= 1 && n <= 12;
   function key(a, b) {
     if (!valid(a) || !valid(b)) throw new RangeError('Factors must be integers from 1 to 12.');
@@ -11,15 +11,15 @@
     const list = Array.isArray(value) ? value : String(value).split(/[\s,+-]+/).filter(Boolean);
     const numbers = [...new Set(list.map(Number))].sort((a, b) => a - b);
     if (!numbers.length) return 'all';
-    numbers.forEach(n => { if (!valid(n)) throw new RangeError('Tables must be integers from 1 to 12.'); });
+    numbers.forEach(n => { if (!valid(n) || n > MAX) throw new RangeError('Tables must be integers from 1 to 9.'); });
     return numbers;
   }
   function facts(table = 'all') {
     const chosen = tables(table);
-    const selected = chosen === 'all' ? Array.from({ length: 11 }, (_, i) => i + 2) : chosen;
+    const selected = chosen === 'all' ? Array.from({ length: MAX - 1 }, (_, i) => i + 2) : chosen;
     const result = new Map();
     selected.forEach(a => {
-      for (let b = 1; b <= 12; b++) {
+      for (let b = 1; b <= MAX; b++) {
         const id = key(a, b);
         if (!result.has(id)) result.set(id, { a, b, key: id });
       }
@@ -127,7 +127,7 @@
     const text = String(value).trim();
     return /^\d{1,3}$/.test(text) ? Number(text) : null;
   }
-  const api = { key, tables, facts, tableTip, hidden, shuffle, history, choose, question, strategy, answer };
+  const api = { MAX, key, tables, facts, tableTip, hidden, shuffle, history, choose, question, strategy, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MathRushMultiplication = api;
 })(typeof window === 'undefined' ? globalThis : window);
