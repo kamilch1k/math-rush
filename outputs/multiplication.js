@@ -93,7 +93,7 @@
     const t = memo.table;
     const rows = t === 'all'
       ? Array.from({ length: core.MAX }, (_, i) => i + 1).flatMap(a => Array.from({ length: core.MAX - a + 1 }, (_, j) => ({ a, b: a + j })))
-      : Array.from({ length: core.MAX }, (_, i) => ({ a: t, b: i + 1 }));
+      : Array.from({ length: core.MAX - t + 1 }, (_, i) => ({ a: t, b: t + i }));
     memo.rows = t !== 'all' && memo.shuffle && memo.level !== 'look' ? core.shuffle(rows) : rows;
     memo.hidden = core.hidden(memo.rows.length, memo.level);
     memo.answers = {}; memo.checked = false; memo.started = performance.now();
