@@ -65,6 +65,7 @@
     });
     $('memorize').hidden = mode !== 'memorize';
     $('practice').hidden = mode !== 'practice';
+    clearTimer();
     if (mode === 'memorize') newSheet(); else { renderPracticeChips(); startRound(); }
     writeHash();
   }
@@ -118,7 +119,13 @@
     $('memoSheet').innerHTML = t === 'all' ? memoGrid() : memoList();
     const inputs = [...$('memoSheet').querySelectorAll('input')];
     inputs.forEach((input, i) => {
-      input.addEventListener('input', () => { memo.answers[input.dataset.i] = input.value; });
+      input.addEventListener('input', () => {
+        memo.answers[input.dataset.i] = input.value;
+        if (!isRight(Number(input.dataset.i))) { input.classList.remove('is-right'); return; }
+        input.classList.add('is-right'); replay(input.parentElement, 'fx-pop');
+        const next = inputs.slice(i + 1).find(field => !isRight(Number(field.dataset.i)));
+        if (next) next.focus({ preventScroll: false });
+      });
       input.addEventListener('keydown', event => {
         if (event.key !== 'Enter') return;
         event.preventDefault();
@@ -198,11 +205,43 @@
   }
 
   function startRound() {
-    state.results = []; state.recent = [];
+    state.results = []; state.recent = []; state.streak = 0;
     nextQuestion();
   }
 
+  // ---- effects (visual only, no sound) ----
+  function burst(host, count = 14, spread = 90) {
+    if (!host) return;
+    const layer = document.createElement('div');
+    layer.className = 'fx-layer'; layer.setAttribute('aria-hidden', 'true');
+    const colours = ['#635bff', '#12b76a', '#fdb022', '#f63d68', '#2e90fa', '#9e77ed'];
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('i'), angle = (Math.PI * 2 * i) / count + Math.random() * .5;
+      const distance = spread * (.55 + Math.random() * .6);
+      dot.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+      dot.style.setProperty('--dy', `${Math.sin(angle) * distance - 20}px`);
+      dot.style.background = colours[i % colours.length];
+      if (i % 3 === 0) dot.className = 'bar';
+      layer.append(dot);
+    }
+    host.append(layer);
+    setTimeout(() => layer.remove(), 900);
+  }
+  function floatText(host, text, className = '') {
+    if (!host) return;
+    const tag = document.createElement('span');
+    tag.className = `fx-float ${className}`; tag.textContent = text; tag.setAttribute('aria-hidden', 'true');
+    host.append(tag);
+    setTimeout(() => tag.remove(), 1000);
+  }
+  function replay(node, className) {
+    if (!node) return;
+    node.classList.remove(className); void node.offsetWidth; node.classList.add(className);
+  }
+  const clearTimer = () => { clearTimeout(state.timer); state.timer = 0; };
+
   function nextQuestion() {
+    clearTimer();
     if (state.results.length >= 10) { state.question = null; renderQuestion(); return; }
     const fact = core.choose(core.facts(state.tables), summaries(), state.recent, false);
     state.question = core.question(fact, $('formatSelect').value);
@@ -220,9 +259,9 @@
     const last = state.answered ? state.results.at(-1) : null;
     const hint = core.strategy(q.fact.a, q.fact.b, language) + (q.format === 'multiply' ? '' : '');
     $('roundArea').innerHTML = `
-      <div class="facts-round-meta"><span>${tr('Задание', 'Question')} ${state.results.length + (state.answered ? 0 : 1)} / 10</span><span>${'✓'} ${correct}</span></div>
-      <div class="progress-track"><span style="width:${state.results.length * 10}%"></span></div>
-      <div class="facts-question"><p class="facts-equation" id="factPrompt">${q.prompt}</p>
+      <div class="facts-round-meta"><span>${tr('Задание', 'Question')} ${state.results.length + (state.answered ? 0 : 1)} / 10</span><span class="facts-score"><span id="factStreak" class="facts-streak" ${state.streak >= 2 ? '' : 'hidden'}>🔥 ${state.streak}</span><span id="factCorrect">✓ ${correct}</span></span></div>
+      <div class="progress-track"><span id="factProgress" style="width:${state.results.length * 10}%"></span></div>
+      <div class="facts-question" id="factCard"><p class="facts-equation" id="factPrompt">${q.prompt}</p>
         <form class="facts-answer-form" id="factForm">
           <input id="factAnswer" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="${tr('Ответ', 'Answer')}" aria-describedby="factPrompt factFeedback" ${state.answered ? 'disabled' : ''}>
           <button class="button" type="submit" ${state.answered ? 'disabled' : ''}>${tr('Проверить', 'Check')}</button>
@@ -230,18 +269,20 @@
         <p id="factFeedback" class="facts-feedback ${last ? last.correct ? 'correct' : 'revisit' : ''}" role="status">${last ? feedback(last, q) : ''}</p>
         <div class="facts-actions" style="justify-content:center">
           <button class="button secondary" type="button" id="factHint" ${state.hinted || state.answered ? 'disabled' : ''}>${tr('Подсказка', 'Hint')}</button>
-          <button class="button" type="button" id="factNext" ${state.answered ? '' : 'hidden'}>${state.results.length === 10 ? tr('Итоги', 'Results') : tr('Дальше', 'Next')} →</button>
         </div>
         <div id="factHintText" class="facts-hint" ${state.hinted || state.answered ? '' : 'hidden'}>${e(hint)}</div>
       </div>`;
     $('factForm').addEventListener('submit', submitAnswer);
+    // A correct answer submits itself as soon as it is typed
+    $('factAnswer').addEventListener('input', () => {
+      if (!state.answered && core.answer($('factAnswer').value) === q.expected) submitAnswer();
+    });
     $('factHint').addEventListener('click', () => {
       if (state.answered || state.hinted) return;
       state.hinted = true;
       $('factHintText').hidden = false; $('factHint').disabled = true;
       $('factAnswer').focus({ preventScroll: true });
     });
-    $('factNext').addEventListener('click', nextQuestion);
   }
 
   function feedback(result, q) {
@@ -251,7 +292,7 @@
   }
 
   function submitAnswer(event) {
-    event.preventDefault();
+    event?.preventDefault();
     if (state.answered || !state.question) return;
     const value = core.answer($('factAnswer').value);
     if (value === null) {
@@ -263,8 +304,27 @@
     state.results.push({ fact: q.fact, correct, independent: correct && !state.hinted });
     const mode = `tables-${state.hinted ? 'guided-' : ''}${q.fact.a}x${q.fact.b}`;
     global.MathRushProgress.recordAttempt(mode, correct, Math.min(86400000, performance.now() - state.started), 'simple');
-    renderQuestion();
-    $('factNext').focus({ preventScroll: true });
+    state.streak = correct && !state.hinted ? (state.streak || 0) + 1 : 0;
+    if (correct) {
+      // Keep the card on screen: celebrate, then move on by itself
+      const card = $('factCard'), input = $('factAnswer');
+      input.disabled = true; input.classList.add('is-right');
+      $('factForm').querySelector('button').disabled = true; $('factHint').disabled = true;
+      $('factFeedback').className = 'facts-feedback correct'; $('factFeedback').textContent = feedback(state.results.at(-1), q);
+      $('factProgress').style.width = `${state.results.length * 10}%`;
+      $('factCorrect').textContent = `✓ ${state.results.filter(result => result.independent).length}`;
+      const streak = $('factStreak');
+      if (state.streak >= 2) { streak.hidden = false; streak.textContent = `🔥 ${state.streak}`; replay(streak, 'fx-pop'); }
+      replay($('factPrompt'), 'fx-pop'); replay(card, 'fx-glow');
+      burst(card, state.streak >= 5 ? 24 : 14, state.streak >= 5 ? 140 : 95);
+      if (!state.hinted) floatText(card, '+10');
+      if ([3, 5, 10].includes(state.streak)) floatText(card, tr(`Серия ${state.streak}!`, `${state.streak} in a row!`), 'big');
+      state.timer = setTimeout(nextQuestion, 700);
+    } else {
+      renderQuestion();
+      replay($('factCard'), 'fx-shake');
+      state.timer = setTimeout(nextQuestion, 1700);
+    }
   }
 
   function renderSummary() {
@@ -275,6 +335,9 @@
       <ul>${[...revisit.values()].map(f => `<li>${f.a} × ${f.b} = ${f.a * f.b}</li>`).join('')}</ul>
       <div class="facts-actions"><button class="button" id="anotherRound">${tr('Ещё раунд', 'Another round')}</button></div></div>`;
     $('anotherRound').addEventListener('click', startRound);
+    const box = $('roundArea').querySelector('.facts-summary');
+    if (count === state.results.length && count) { burst(box, 36, 220); setTimeout(() => burst(box, 28, 170), 250); floatText(box, '🏆', 'big'); }
+    else if (count >= 7) burst(box, 20, 150);
   }
 
   document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => { language = button.dataset.language; translate(); }));

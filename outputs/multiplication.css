@@ -107,3 +107,24 @@ html.mathrush-embedded .facts-tabs { margin-top:0; }
 .memo-stairs.single .memo-col-box { gap:6px; padding:8px; }
 .memo-stairs.single .memo-cell { min-width:190px; min-height:46px; padding:4px 14px; font-size:24px; gap:8px; }
 .memo-stairs.single .memo-cell input { width:64px; min-height:36px; font-size:22px; }
+/* Effects (visual only) */
+.facts-question { position:relative; overflow:visible; }
+.facts-summary { position:relative; }
+.facts-score { display:inline-flex; gap:12px; align-items:center; }
+.facts-streak { color:#e04f16; font-weight:900; }
+.progress-track span { transition:width .45s cubic-bezier(.2,.9,.3,1.2); }
+.facts-answer-form input.is-right,.memo-cell input.is-right { border-color:#12b76a; background:#ecfdf3; color:#067647; }
+.fx-layer { position:absolute; left:50%; top:45%; width:0; height:0; pointer-events:none; z-index:5; }
+.fx-layer i { position:absolute; left:-5px; top:-5px; width:10px; height:10px; border-radius:50%; animation:fx-fly .8s cubic-bezier(.15,.7,.3,1) forwards; }
+.fx-layer i.bar { width:6px; height:14px; border-radius:2px; }
+@keyframes fx-fly { 0% { transform:translate(0,0) scale(.4) rotate(0); opacity:1; } 70% { opacity:1; } 100% { transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(1) rotate(260deg); opacity:0; } }
+.fx-float { position:absolute; left:50%; top:30%; transform:translateX(-50%); color:#12b76a; font-size:28px; font-weight:950; pointer-events:none; z-index:6; animation:fx-rise .95s ease-out forwards; white-space:nowrap; }
+.fx-float.big { top:12%; color:#e04f16; font-size:34px; }
+@keyframes fx-rise { 0% { opacity:0; transform:translate(-50%,10px) scale(.7); } 20% { opacity:1; transform:translate(-50%,0) scale(1.1); } 100% { opacity:0; transform:translate(-50%,-60px) scale(1); } }
+.fx-pop { animation:fx-pop .35s ease-out; }
+@keyframes fx-pop { 0% { transform:scale(1); } 40% { transform:scale(1.18); } 100% { transform:scale(1); } }
+.fx-glow { animation:fx-glow .7s ease-out; }
+@keyframes fx-glow { 0% { box-shadow:0 0 0 0 rgba(18,183,106,.55); border-color:#12b76a; } 100% { box-shadow:0 0 0 22px rgba(18,183,106,0); } }
+.fx-shake { animation:fx-shake .45s ease-in-out; border-color:#fdb022; }
+@keyframes fx-shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-10px); } 40% { transform:translateX(9px); } 60% { transform:translateX(-6px); } 80% { transform:translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .fx-shake { animation-duration:.01s; } }
