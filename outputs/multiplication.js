@@ -91,7 +91,7 @@
   function newSheet() {
     const t = memo.table;
     const rows = t === 'all'
-      ? Array.from({ length: core.MAX ** 2 }, (_, i) => ({ a: Math.floor(i / core.MAX) + 1, b: i % core.MAX + 1 }))
+      ? Array.from({ length: core.MAX }, (_, i) => i + 1).flatMap(a => Array.from({ length: core.MAX - a + 1 }, (_, j) => ({ a, b: a + j })))
       : Array.from({ length: core.MAX }, (_, i) => ({ a: t, b: i + 1 }));
     memo.rows = t !== 'all' && memo.shuffle && memo.level !== 'look' ? core.shuffle(rows) : rows;
     memo.hidden = core.hidden(memo.rows.length, memo.level);
@@ -144,12 +144,14 @@
   }
 
   function memoGrid() {
-    let html = '<div class="facts-map-wrap"><div class="memo-grid"><span>×</span>' + Array.from({ length: core.MAX }, (_, i) => `<span>${i + 1}</span>`).join('');
+    // Staircase: one column per table, n × n … n × 9 (no repeated facts)
+    let html = '<div class="memo-stairs">';
     memo.rows.forEach((row, i) => {
-      if (row.b === 1) html += `<span>${row.a}</span>`;
-      html += `<div class="memo-cell${row.a === row.b ? ' square' : ''}">${cell(row, i)}</div>`;
+      if (row.b === row.a) html += `${i ? '</div></div>' : ''}<div class="memo-col"><h3>${row.a}</h3><div class="memo-col-box">`;
+      const state = memo.checked && memo.hidden.has(i) ? isRight(i) ? ' ok' : ' bad' : '';
+      html += `<div class="memo-cell${state}"><span>${row.a} × ${row.b} =</span>${cell(row, i)}</div>`;
     });
-    return html + '</div></div>';
+    return html + '</div></div></div>';
   }
 
   function renderMemoFooter() {

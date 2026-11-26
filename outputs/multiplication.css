@@ -86,16 +86,18 @@ html.mathrush-embedded .facts-tabs { margin-top:0; }
 .memo-ok { color:#067647!important; }
 .memo-bad { color:#b54708!important; }
 .memo-bad s { color:#98a2b3; font-size:.7em; font-weight:600; }
-.memo-grid { display:grid; grid-template-columns:28px repeat(9,minmax(32px,1fr)); gap:4px; min-width:340px; max-width:620px; margin:20px 0; }
-.memo-grid>span { display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; font-weight:800; }
-.memo-cell { display:flex; align-items:center; justify-content:center; min-height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:15px; }
-.memo-cell.square { background:#f5f3ff; }
-.memo-cell b { font-weight:750; color:var(--ink); }
-.memo-cell b s { display:block; font-size:10px; text-align:center; }
-.memo-cell input { width:100%; height:100%; min-height:38px; border:0; border-radius:8px; background:#f0eeff; font:inherit; font-weight:800; text-align:center; color:var(--accent-dark); }
-.memo-cell input:focus { outline:2px solid var(--accent); }
-.memo-cell:has(.memo-ok) { background:#ecfdf3; border-color:#a6f4c5; }
-.memo-cell:has(.memo-bad) { background:#fffaeb; border-color:#fedf89; }
+.memo-stairs { display:flex; align-items:flex-start; gap:6px; margin:20px 0; overflow-x:auto; padding-bottom:8px; }
+.memo-col { flex:0 0 auto; }
+.memo-col h3 { margin:0 0 4px; text-align:center; font-size:30px; font-weight:950; line-height:1.1; }
+.memo-col-box { display:grid; gap:4px; padding:4px; border:2px solid var(--ink); border-radius:12px; background:#fff; }
+.memo-cell { display:flex; align-items:center; gap:4px; min-height:30px; padding:2px 5px; border:1.5px solid #98a2b3; border-radius:6px; background:#fff; font-size:13.5px; font-weight:650; white-space:nowrap; }
+.memo-cell>span { color:var(--ink); }
+.memo-cell b { font-weight:800; color:var(--ink); }
+.memo-cell b s { font-size:11px; }
+.memo-cell input { width:32px; min-height:26px; border:1.5px solid #d0ccff; border-radius:6px; background:#f0eeff; font:inherit; font-weight:800; text-align:center; color:var(--accent-dark); padding:0 2px; }
+.memo-cell input:focus { outline:2px solid var(--accent); border-color:var(--accent); }
+.memo-cell.ok { background:#ecfdf3; border-color:#6ce9a6; }
+.memo-cell.bad { background:#fffaeb; border-color:#fdb022; }
 .facts-memo-result { min-height:24px; margin:4px 0 14px; color:var(--muted); font-weight:750; }
 .facts-memo-result.correct { color:#067647; }
 .facts-memo-result.revisit { color:#b54708; }
