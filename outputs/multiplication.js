@@ -139,8 +139,8 @@
   }
 
   function memoList() {
-    const steps = memo.level === 'look';
-    return `<div class="memo-list">${memo.rows.map((row, i) => `<div class="memo-row${memo.checked && memo.hidden.has(i) ? isRight(i) ? ' ok' : ' bad' : ''}"><span class="memo-q">${row.a} × ${row.b} =</span>${cell(row, i)}${steps && i ? `<small>+${row.a}</small>` : ''}</div>`).join('')}</div>`;
+    // One column, like a single column of the whole table
+    return `<div class="memo-stairs single"><div class="memo-col"><h3>${memo.table}</h3><div class="memo-col-box">${memo.rows.map((row, i) => `<div class="memo-cell${memo.checked && memo.hidden.has(i) ? isRight(i) ? ' ok' : ' bad' : ''}"><span>${row.a} × ${row.b} =</span>${cell(row, i)}</div>`).join('')}</div></div></div>`;
   }
 
   function memoGrid() {

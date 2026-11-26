@@ -103,3 +103,7 @@ html.mathrush-embedded .facts-tabs { margin-top:0; }
 .facts-memo-result.revisit { color:#b54708; }
 @media(max-width:700px) { .memo-list{grid-template-columns:1fr 1fr}.memo-row{font-size:19px;padding:8px 10px;gap:6px}.memo-row input{width:58px;font-size:19px}.memo-row small{display:none}.facts-chip{min-width:46px;padding:8px} }
 @media(max-width:420px) { .memo-list{grid-template-columns:1fr} }
+.memo-stairs.single .memo-col h3 { font-size:44px; }
+.memo-stairs.single .memo-col-box { gap:6px; padding:8px; }
+.memo-stairs.single .memo-cell { min-width:190px; min-height:46px; padding:4px 14px; font-size:24px; gap:8px; }
+.memo-stairs.single .memo-cell input { width:64px; min-height:36px; font-size:22px; }
